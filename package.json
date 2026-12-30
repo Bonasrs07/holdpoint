@@ -1,0 +1,13 @@
+{
+  "name": "holdpoint",
+  "private": true,
+  "scripts": {
+    "predemo": "npm install && npm --prefix panel install && npm --prefix panel run build",
+    "demo": "npx wrangler d1 migrations apply holdpoint --local && uv run pywrangler dev",
+    "test": "uv run pytest && npm --prefix panel install && npm --prefix panel test",
+    "deploy": "npm --prefix panel run build && npx wrangler d1 migrations apply holdpoint --remote && uv run pywrangler deploy && npx wrangler pages deploy --cwd panel --branch main"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "holdpoint-worker",
+  "main": "src/entry.py",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["python_workers"],
+
+  // The public address is holdpoint-1im.pages.dev (see panel/wrangler.jsonc).
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // The Next.js panel, built to plain files. Used on localhost; online, Pages serves it.
+  "assets": { "directory": "./panel/out" },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "holdpoint",
+      "database_id": "b84d30a3-36d8-433b-a366-fa4f4fa4efe9", // the live demo; yours comes from `wrangler d1 create holdpoint`
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "queues": {
+    "producers": [{ "binding": "QUEUE", "queue": "holdpoint-tasks" }],
+    // One message at a time. max_retries only has to be higher than our own limit of 3
+    // attempts, because src/tasks.py decides when to give up.
+    "consumers": [{ "queue": "holdpoint-tasks", "max_batch_size": 1, "max_batch_timeout": 0, "max_retries": 5 }]
+  },
+
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true }
+}
